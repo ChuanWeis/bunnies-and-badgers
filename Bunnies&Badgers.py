@@ -186,24 +186,52 @@ def main():
         else:
             accuracy=0
     # 11 - Win/lose display        
-    pygame.font.init()
-    font = pygame.font.Font(None, 24)
-    elapsedtime = pygame.time.get_ticks()-timestart/1000
-
-    game_over_message = ""
-    if num_arrows <= 0:
-        game_over_message = "You have run out of arrows!!! "
-    game_over_message += "Score: "+str(accuracy)+"% (Accuracy) * "+str(elapsedtime/1000)+" (Time) = "+str(int(accuracy*elapsedtime/1000))
-    text = font.render(game_over_message, True, (0, 255, 0))
-
-    textRect = text.get_rect()
-    textRect.centerx = screen.get_rect().centerx
-    textRect.centery = screen.get_rect().centery+24
     if exitcode==0:
         screen.blit(gameover, (0,0))
     else:
         screen.blit(youwin, (0,0))
-    screen.blit(text, textRect)
+
+    pygame.font.init()
+    smallfont = pygame.font.Font(None, 28)
+    font = pygame.font.Font(None, 36)
+    bigfont = pygame.font.Font(None, 64)
+    elapsedtime = max(0, (pygame.time.get_ticks() - timestart) / 1000)
+    score = int(accuracy * elapsedtime)
+    headline = "Game Over" if exitcode==0 else "You Win!"
+    if num_arrows <= 0:
+        reason = "You have run out of arrows."
+    elif exitcode==1:
+        reason = "You defended the castle."
+    else:
+        reason = "The castle was overrun."
+    results = [
+        reason,
+        "Accuracy: "+str(accuracy)+"%",
+        "Time: "+str(elapsedtime)+" seconds",
+        "Score: "+str(score),
+    ]
+
+    panel = pygame.Surface((500, 205), pygame.SRCALPHA)
+    panel.fill((12, 18, 26, 220))
+    panel_rect = panel.get_rect()
+    panel_rect.centerx = screen.get_rect().centerx
+    panel_rect.centery = screen.get_rect().centery - 70
+    screen.blit(panel, panel_rect)
+    pygame.draw.rect(screen, (237, 196, 81), panel_rect, 3)
+
+    title = bigfont.render(headline, True, (255, 238, 170))
+    title_rect = title.get_rect()
+    title_rect.centerx = panel_rect.centerx
+    title_rect.top = panel_rect.top + 16
+    screen.blit(title, title_rect)
+
+    for index, line in enumerate(results):
+        text = smallfont.render(line, True, (235, 245, 255))
+        text_rect = text.get_rect()
+        text_rect.centerx = panel_rect.centerx
+        text_rect.top = panel_rect.top + 82 + index * 28
+        screen.blit(text, text_rect)
+
     pygame.display.flip()
     pygame.mixer.music.fadeout(1500)
     pygame.time.delay(1500)
@@ -211,29 +239,28 @@ def main():
     # draw replay/exit buttons
     global textx, texty, textx_size, texty_size
     global text2x, text2y, text2x_size, text2y_size
-    bigfont = pygame.font.Font(None, 80)
-    text = bigfont.render('Play Again', 13, (0, 255, 0))
-    textx = width / 2 - text.get_width() / 2
-    texty = height / 4 - text.get_height() / 2
-    textx_size = text.get_width()
-    texty_size = text.get_height()
-    pygame.draw.rect(screen, (0, 255, 255), ((textx - 5, texty - 5),
-                                               (textx_size + 10, texty_size +
-                                                10)))
+    text = font.render('Play Again', True, (247, 255, 216))
+    textx_size = text.get_width() + 36
+    texty_size = text.get_height() + 20
+    textx = width / 2 - textx_size / 2
+    texty = height * 3 / 4 - 45
+    pygame.draw.rect(screen, (44, 111, 58), ((textx, texty),
+                                               (textx_size, texty_size)))
+    pygame.draw.rect(screen, (160, 232, 113), ((textx, texty),
+                                               (textx_size, texty_size)), 3)
 
-    screen.blit(text, (width / 2 - text.get_width() / 2,
-                       height / 4 - text.get_height() / 2))
-    text2 = bigfont.render('Exit', 13, (255, 0, 0))
-    text2x = width / 2 - text2.get_width() / 2
-    text2y = height * 3 / 4 - text2.get_height() / 2
-    text2x_size = text2.get_width()
-    text2y_size = text2.get_height()
-    pygame.draw.rect(screen, (0, 255, 255), ((text2x - 5, text2y - 5),
-                                               (text2x_size + 10, text2y_size +
-                                                10)))
+    screen.blit(text, (textx + 18, texty + 10))
+    text2 = font.render('Exit', True, (255, 224, 224))
+    text2x_size = text2.get_width() + 36
+    text2y_size = text2.get_height() + 20
+    text2x = width / 2 - text2x_size / 2
+    text2y = height * 3 / 4 + 30
+    pygame.draw.rect(screen, (125, 44, 44), ((text2x, text2y),
+                                               (text2x_size, text2y_size)))
+    pygame.draw.rect(screen, (236, 116, 116), ((text2x, text2y),
+                                               (text2x_size, text2y_size)), 3)
 
-    screen.blit(text2, (width / 2 - text2.get_width() / 2,
-                       height * 3 / 4 - text2.get_height() / 2))
+    screen.blit(text2, (text2x + 18, text2y + 10))
 
 
     pygame.display.flip()
